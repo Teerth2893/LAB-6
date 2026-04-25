@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SolarWatch – Sunrise &amp; Sunset</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Animated background -->
+  <div class="bg" aria-hidden="true">
+    <div class="bg-circle bg-c1"></div>
+    <div class="bg-circle bg-c2"></div>
+    <div class="bg-circle bg-c3"></div>
+  </div>
+
+  <div class="shell">
+
+    <!-- HERO HEADER -->
+    <header class="hero">
+      <div class="hero-sun" aria-hidden="true">
+        <div class="sun-ring sun-ring-1"></div>
+        <div class="sun-ring sun-ring-2"></div>
+        <div class="sun-ring sun-ring-3"></div>
+        <div class="sun-core"></div>
+      </div>
+      <div class="hero-words">
+        <p class="hero-eyebrow">Real-time Solar Tracker</p>
+        <h1 class="hero-title">Solar<em>Watch</em></h1>
+        <p class="hero-sub">Discover the rhythm of daylight anywhere on Earth</p>
+      </div>
+    </header>
+
+    <!-- SEARCH STRIP -->
+    <div class="search-strip">
+      <div class="search-strip-inner">
+        <div class="field-wrap">
+          <span class="field-ico" aria-hidden="true">🌍</span>
+          <select id="locationSelect" aria-label="Select a city">
+            <option value="">Choose a destination…</option>
+            <option value="41.8781,-87.6298">🇺🇸  Chicago, Illinois</option>
+            <option value="40.7128,-74.0060">🇺🇸  New York City, NY</option>
+            <option value="34.0522,-118.2437">🇺🇸  Los Angeles, CA</option>
+            <option value="51.5074,-0.1278">🇬🇧  London, United Kingdom</option>
+            <option value="48.8566,2.3522">🇫🇷  Paris, France</option>
+            <option value="35.6762,139.6503">🇯🇵  Tokyo, Japan</option>
+            <option value="-33.8688,151.2093">🇦🇺  Sydney, Australia</option>
+            <option value="55.7558,37.6173">🇷🇺  Moscow, Russia</option>
+            <option value="-22.9068,-43.1729">🇧🇷  Rio de Janeiro, Brazil</option>
+            <option value="1.3521,103.8198">🇸🇬  Singapore</option>
+            <option value="64.1466,-21.9426">🇮🇸  Reykjavik, Iceland</option>
+            <option value="-1.2921,36.8219">🇰🇪  Nairobi, Kenya</option>
+          </select>
+        </div>
+        <button class="btn-search" id="searchBtn">
+          Search <span class="btn-arrow">→</span>
+        </button>
+        <button class="btn-geo" id="geoBtn" title="Use my current location">
+          <span class="geo-dot"></span> Locate Me
+        </button>
+      </div>
+      <div id="errorBox" class="error-msg" hidden></div>
+      <div id="locationLabel" class="found-label" hidden></div>
+    </div>
+
+    <!-- LOADING -->
+    <div id="loadingBox" class="loader" hidden aria-label="Loading">
+      <div class="loader-track">
+        <div class="loader-beam"></div>
+      </div>
+      <span>Calculating solar positions…</span>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="dashboard" id="dashboard">
+
+      <!-- TODAY -->
+      <div class="panel panel-today">
+        <div class="panel-badge">Today</div>
+        <div class="panel-date" id="todayDate">—</div>
+        <div class="panel-city" id="todayCity"></div>
+
+        <!-- Sunrise / Sunset hero row -->
+        <div class="sun-row">
+          <div class="sun-block sun-rise">
+            <span class="sun-block-icon">🌅</span>
+            <span class="sun-block-label">Sunrise</span>
+            <span class="sun-block-val" id="today_sunrise">—</span>
+          </div>
+          <div class="sun-divider" aria-hidden="true">
+            <div class="sun-arc-line"></div>
+            <span class="sun-arc-icon">☀️</span>
+            <div class="sun-arc-line"></div>
+          </div>
+          <div class="sun-block sun-set">
+            <span class="sun-block-icon">🌇</span>
+            <span class="sun-block-label">Sunset</span>
+            <span class="sun-block-val" id="today_sunset">—</span>
+          </div>
+        </div>
+
+        <!-- Timeline progress bar (still shown, now clearly labelled) -->
+        <div class="timeline" aria-label="Solar arc progress today">
+          <div class="tl-track">
+            <div class="tl-fill" id="todayFill" style="width:0%"></div>
+            <div class="tl-knob" id="todayKnob" style="left:0%">☀️</div>
+          </div>
+          <div class="tl-labels">
+            <span class="tl-end-label">Sunrise</span>
+            <span class="tl-center-label">Day Progress</span>
+            <span class="tl-end-label">Sunset</span>
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat">
+            <span class="stat-ico">🌤️</span>
+            <span class="stat-name">Dawn</span>
+            <span class="stat-val" id="today_dawn">—</span>
+          </div>
+          <div class="stat">
+            <span class="stat-ico">🌆</span>
+            <span class="stat-name">Dusk</span>
+            <span class="stat-val" id="today_dusk">—</span>
+          </div>
+          <div class="stat">
+            <span class="stat-ico">🕛</span>
+            <span class="stat-name">Solar Noon</span>
+            <span class="stat-val" id="today_solar_noon">—</span>
+          </div>
+          <div class="stat">
+            <span class="stat-ico">⏳</span>
+            <span class="stat-name">Day Length</span>
+            <span class="stat-val" id="today_day_length">—</span>
+          </div>
+          <div class="stat stat-full">
+            <span class="stat-ico">🌐</span>
+            <span class="stat-name">Time Zone</span>
+            <span class="stat-val" id="today_timezone">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOMORROW -->
+      <div class="panel panel-tomorrow">
+        <div class="panel-badge">Tomorrow</div>
+        <div class="panel-date" id="tomorrowDate">—</div>
+        <div class="panel-city" id="tomorrowCity"></div>
+
+        <!-- Sunrise / Sunset hero row -->
+        <div class="sun-row">
+          <div class="sun-block sun-rise">
+            <span class="sun-block-icon">🌅</span>
+            <span class="sun-block-label">Sunrise</span>
+            <span class="sun-block-val" id="tomorrow_sunrise">—</span>
+          </div>
+          <div class="sun-divider" aria-hidden="true">
+            <div class="sun-arc-line"></div>
+            <span class="sun-arc-icon">☀️</span>
+            <div class="sun-arc-line"></div>
+          </div>
+          <div class="sun-block sun-set">
+            <span class="sun-block-icon">🌇</span>
+            <span class="sun-block-label">Sunset</span>
+            <span class="sun-block-val" id="tomorrow_sunset">—</span>
+          </div>
+        </div>
+
+        <!-- Timeline progress bar -->
+        <div class="timeline" aria-label="Solar arc progress tomorrow">
+          <div class="tl-track">
+            <div class="tl-fill" id="tomorrowFill" style="width:0%"></div>
+            <div class="tl-knob" id="tomorrowKnob" style="left:0%">☀️</div>
+          </div>
+          <div class="tl-labels">
+            <span class="tl-end-label">Sunrise</span>
+            <span class="tl-center-label">Day Length Preview</span>
+            <span class="tl-end-label">Sunset</span>
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat">
+            <span class="stat-ico">🌤️</span>
+            <span class="stat-name">Dawn</span>
+            <span class="stat-val" id="tomorrow_dawn">—</span>
+          </div>
+          <div class="stat">
+            <span class="stat-ico">🌆</span>
+            <span class="stat-name">Dusk</span>
+            <span class="stat-val" id="tomorrow_dusk">—</span>
+          </div>
+          <div class="stat">
+            <span class="stat-ico">🕛</span>
+            <span class="stat-name">Solar Noon</span>
+            <span class="stat-val" id="tomorrow_solar_noon">—</span>
+          </div>
+          <div class="stat">
+            <span class="stat-ico">⏳</span>
+            <span class="stat-name">Day Length</span>
+            <span class="stat-val" id="tomorrow_day_length">—</span>
+          </div>
+          <div class="stat stat-full">
+            <span class="stat-ico">🌐</span>
+            <span class="stat-name">Time Zone</span>
+            <span class="stat-val" id="tomorrow_timezone">—</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <footer class="foot">
+      Solar data by <a href="https://sunrisesunset.io" target="_blank" rel="noopener">sunrisesunset.io</a> &nbsp;·&nbsp; SolarWatch Dashboard
+    </footer>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
